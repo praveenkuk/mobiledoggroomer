@@ -21,11 +21,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Praveen',
-            'email' => 'admin@mobiledoggroomer.co.uk',
-            'role' => 'admin',
-        ]);
+        // Only create the admin once, so re-running the seeder never fails on the
+        // unique email or resets a password that has since been changed.
+        if (! User::where('email', 'admin@mobiledoggroomer.co.uk')->exists()) {
+            User::factory()->create([
+                'name' => 'Praveen',
+                'email' => 'admin@mobiledoggroomer.co.uk',
+                'role' => 'admin',
+            ]);
+        }
 
         $this->call(GroomerImportSeeder::class);
     }
