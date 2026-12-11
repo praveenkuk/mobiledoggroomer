@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/**
+ * "Golden Hour" design system — mobiledoggroomer.co.uk
+ * Full rationale in design-system.md (project root). Summary:
+ * - Harbor Teal (primary/trust) + Golden Amber (accent/CTA/video) on a warm
+ *   cream base, not the cool "Electric Citrus" palette used on
+ *   seofreetoolkit.com — this is a local-services trust site, not a tools
+ *   SaaS, so it gets its own warm, pet-friendly identity (PRD §9).
+ * - Fraunces (warm serif) for headings = boutique-grooming feel without
+ *   tipping twee; Inter for body = readable at small sizes on mobile,
+ *   consistent with the rest of Praveen's portfolio.
+ */
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+
+    /* Base */
+    --color-ink: #211D1A;       /* primary text, warm near-black (not cool blue-black) */
+    --color-cream: #FBF7F0;     /* page background */
+    --color-cream-warm: #F3ECDF; /* card/section background, one step off white */
+
+    /* Primary — trust, navigation, links, headings */
+    --color-teal-900: #0C332F;
+    --color-teal-700: #14534A;
+    --color-teal-500: #1E7A6C;
+    --color-teal-100: #DCEEEA;
+
+    /* Accent — CTAs, "Featured" badge, price/action emphasis */
+    --color-amber-600: #C97A1E;
+    --color-amber-500: #E8A33D;
+    --color-amber-100: #FBEAD2;
+
+    /* Video Premium — the flagship differentiator vs. Groomeroo (PRD §7.4),
+       deliberately distinct from the amber accent so a video badge never
+       gets mistaken for a plain "Featured" badge at a glance. */
+    --color-video-600: #A23E2E;
+    --color-video-500: #D2553F;
+    --color-video-100: #F7E2DC;
+
+    /* Trust / verification signals */
+    --color-sage-600: #4F7A63;
+    --color-sage-100: #E1EBE3;
+
+    /* Status */
+    --color-error-600: #B33B2E;
+    --color-error-100: #F6E1DD;
+}
