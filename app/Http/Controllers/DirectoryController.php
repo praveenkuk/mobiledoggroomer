@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewEnquiry;
 use App\Models\County;
 use App\Models\Groomer;
 use App\Models\Lead;
 use App\Models\Town;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class DirectoryController extends Controller
 {
@@ -70,7 +72,7 @@ class DirectoryController extends Controller
 
         $isEmail = filter_var($data['contact'], FILTER_VALIDATE_EMAIL);
 
-        Lead::create([
+        $lead = Lead::create([
             'groomer_id' => $g->id,
             'owner_name' => $data['owner_name'],
             'owner_email' => $isEmail ? $data['contact'] : null,
@@ -79,6 +81,20 @@ class DirectoryController extends Controller
             'preferred_time_window' => $data['preferred_date'] ?? null,
             'notes' => $data['notes'] ?? null,
         ]);
+
+        $lead->setRelation('groomer', $g);
+        $recipients = [[config('mdg.notify_email'), false]];
+        // Only a claimed listing with an owner-provided email gets the enquiry directly.
+        if ($g->status === 'claimed' && $g->email) {
+            $recipients[] = [$g->email, true];
+        }
+        foreach ($recipients as [$to, $forGroomer]) {
+            try {
+                Mail::to($to)->send(new NewEnquiry($lead, $forGroomer));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         return redirect()->to($g->url().'#enquiry')->with('enquiry_sent', true);
     }

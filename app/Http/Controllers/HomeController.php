@@ -21,6 +21,6 @@ class HomeController extends Controller
             ];
         });
 
-        return view('pages.home', $data + ['maxCount' => max(1, (int) max(array_column($data['counties'], 'listing_count')))]);
+        return view('pages.home', $data + ['maxCount' => max(1, (int) max([0, ...array_column($data['counties'], 'listing_count')]))]);
     }
 }

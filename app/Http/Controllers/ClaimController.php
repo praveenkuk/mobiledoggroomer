@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewClaimRequest;
 use App\Models\ClaimRequest;
 use App\Models\Groomer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ClaimController extends Controller
 {
@@ -32,7 +34,13 @@ class ClaimController extends Controller
             return redirect()->route('claim.create');
         }
 
-        ClaimRequest::create([...$data, 'postcode' => strtoupper($data['postcode'])]);
+        $claim = ClaimRequest::create([...$data, 'postcode' => strtoupper($data['postcode'])]);
+
+        try {
+            Mail::to(config('mdg.notify_email'))->send(new NewClaimRequest($claim->load('groomer')));
+        } catch (\Throwable $e) {
+            report($e); // the claim is saved; a mail failure must not lose it or show the visitor an error
+        }
 
         return redirect()->route('claim.create')->with('claim_sent', true);
     }

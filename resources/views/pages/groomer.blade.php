@@ -111,6 +111,10 @@
             </section>
         @endif
 
+        @if($g->lat && $g->lng)
+            <div class="mt-6"><x-map :groomers="[$g]" :label="'Map showing '.$g->name"/></div>
+        @endif
+
         @if($nearby->isNotEmpty())
             <h2 class="mt-12 font-serif text-2xl font-black">Other groomers in {{ $place }}</h2>
             <div class="mt-4 grid gap-4">@foreach($nearby as $n)<x-groomer-card :g="$n"/>@endforeach</div>
@@ -138,7 +142,7 @@
                 @csrf
                 <h2 class="font-serif text-2xl font-black">Send an enquiry</h2>
                 @if(session('enquiry_sent'))
-                    <p role="status" class="mt-4 rounded-2xl bg-white/10 p-4 text-sm leading-6"><x-icon name="check" class="mr-1 inline size-4 text-[#72d5bd]"/>Thanks, your enquiry is logged. {{ $g->name }} will contact you directly.</p>
+                    <p role="status" class="mt-4 rounded-2xl bg-white/10 p-4 text-sm leading-6"><x-icon name="check" class="mr-1 inline size-4 text-[#72d5bd]"/>@if($claimed)Thanks, your enquiry has been sent to {{ $g->name }}, who will contact you directly.@else Thanks, your enquiry is logged. This listing has not been claimed yet, so we cannot promise a reply. For the quickest answer, call them on the number above.@endif</p>
                 @else
                     <div class="mt-4 grid gap-3">
                         <div><label class="label" for="e-name">Your name</label><input id="e-name" name="owner_name" value="{{ old('owner_name') }}" required class="field field-dark" autocomplete="name">@error('owner_name')<p class="mt-1 text-sm text-coral-soft">{{ $message }}</p>@enderror</div>
@@ -148,7 +152,7 @@
                         <div><label class="label" for="e-notes">About your dog</label><textarea id="e-notes" name="notes" rows="3" class="field field-dark" placeholder="Breed, size, anything they should know">{{ old('notes') }}</textarea></div>
                         <div class="absolute -left-[9999px]" aria-hidden="true"><label>Leave empty<input name="website_url" tabindex="-1" autocomplete="off"></label></div>
                         <button class="btn btn-coral w-full">Send enquiry</button>
-                        <p class="text-xs leading-5 text-[#9bbdb7]">This is not a live booking calendar. {{ $g->name }} will confirm by phone or email.</p>
+                        <p class="text-xs leading-5 text-[#9bbdb7]">This is not a live booking calendar. {{ $claimed ? $g->name.' will confirm by phone or email.' : 'Unclaimed listings may not receive enquiries.' }} Your details are shared only to answer your enquiry. <a class="underline" href="{{ route('privacy') }}">Privacy notice</a>.</p>
                     </div>
                 @endif
             </form>

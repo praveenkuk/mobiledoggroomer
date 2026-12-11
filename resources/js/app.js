@@ -14,3 +14,22 @@ document.querySelectorAll('[data-hours] [data-day]').forEach((row) => {
 document.querySelectorAll('[data-mobile-menu] a').forEach((a) => {
     a.addEventListener('click', () => a.closest('details')?.removeAttribute('open'));
 });
+
+// Maps: Leaflet is a separate chunk, fetched only for pages with a map and only when it scrolls into view.
+const mapEls = document.querySelectorAll('[data-map]');
+if (mapEls.length) {
+    const load = (el) => import('./map.js').then((m) => m.default(el));
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                if (e.isIntersecting) {
+                    io.unobserve(e.target);
+                    load(e.target);
+                }
+            });
+        }, { rootMargin: '250px' });
+        mapEls.forEach((el) => io.observe(el));
+    } else {
+        mapEls.forEach(load);
+    }
+}

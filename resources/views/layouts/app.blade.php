@@ -78,17 +78,27 @@
             <div class="mt-4 grid gap-3 text-sm">
                 <a class="w-fit hover:text-white" href="{{ route('claim.create') }}">Add your business</a>
                 <a class="w-fit hover:text-white" href="{{ route('claim.create') }}">Claim a profile</a>
+                @auth
+                    <a class="w-fit hover:text-white" href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}">{{ auth()->user()->isAdmin() ? 'Admin' : 'My account' }}</a>
+                @else
+                    <a class="w-fit hover:text-white" href="{{ route('login') }}">Groomer login</a>
+                @endauth
             </div>
         </div>
         <div>
             <h2 class="font-black text-white">About the data</h2>
-            <p class="mt-4 text-sm leading-6 text-[#a9c9c3]">Listings are imported from Google, with the date shown on each profile. Owners can claim a listing for free to correct and expand it.</p>
+            <p class="mt-4 text-sm leading-6 text-[#a9c9c3]">Listings are imported from Google, with the date shown on each profile. Owners can claim a listing for free to correct and expand it. Paid positions are always labelled "Featured" or "Video Premium".</p>
         </div>
     </div>
     <div class="border-t border-white/10">
         <div class="mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-5 py-6 text-sm text-[#86aaa4] sm:flex-row sm:px-8">
             <p>&copy; {{ date('Y') }} Mobile Dog Groomer UK</p>
-            <p>Paid positions are always labelled "Featured" or "Video Premium".</p>
+            <nav aria-label="Legal" class="flex flex-wrap gap-x-5 gap-y-1">
+                <a class="hover:text-white" href="{{ route('privacy') }}">Privacy</a>
+                <a class="hover:text-white" href="{{ route('terms') }}">Terms</a>
+                <a class="hover:text-white" href="{{ route('cookies') }}">Cookies</a>
+                <a class="hover:text-white" href="{{ route('contact') }}">Contact</a>
+            </nav>
         </div>
     </div>
 </footer>

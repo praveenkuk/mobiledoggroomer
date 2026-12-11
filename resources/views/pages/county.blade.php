@@ -26,6 +26,7 @@
     @endif
 
     <h2 class="mt-12 font-serif text-2xl font-black">Top groomers in {{ $county->name }}</h2>
+    <div class="mt-5"><x-map :groomers="$groomers->getCollection()" label="Map of the groomers listed on this page"/></div>
     <div class="mt-5 grid gap-4">
         @foreach($groomers as $g)<x-groomer-card :g="$g"/>@endforeach
     </div>

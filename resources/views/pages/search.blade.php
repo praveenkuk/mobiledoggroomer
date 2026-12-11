@@ -43,6 +43,7 @@
         </div>
     </form>
 
+    @if($groomers->count())<div class="mb-6"><x-map :groomers="$groomers->getCollection()" label="Map of the search results on this page"/></div>@endif
     <div class="grid gap-4">
         @forelse($groomers as $g)
             <x-groomer-card :g="$g"/>

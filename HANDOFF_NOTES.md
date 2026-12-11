@@ -81,3 +81,22 @@ Append-only log. See SKILL.md "HANDOFF_NOTES.md protocol" and "Wave plan & file 
 - Remember to delete/rotate the Google API key and change the seeded admin password.
 
 **Files owned by this note:** `resources/views/**`, `resources/css/app.css`, `resources/js/app.js`, `app/Http/Controllers/*`, `app/Services/PostcodeLocator.php`, `app/Models/ClaimRequest.php`, `routes/web.php`, `public/images/*`.
+
+## [Launch features] Legal pages, admin inbox, owner accounts, maps — 2026-12-11
+Built overnight while the user slept; tested locally on sqlite (15 automated tests + a browser run of the full claim -> approve -> owner login -> edit flow). Not yet verified on Hostinger.
+
+**Added**
+- Legal/contact: `/privacy`, `/terms`, `/cookies`, `/contact` (form emails the admin, honeypot + throttle), footer links. Text is plain-English UK GDPR style written by Claude: it is NOT legal advice, get it reviewed, and add a postal address / ICO registration details if the operator needs them.
+- SEO: `/sitemap.xml` (dynamic, cached 12h, ~1,400 URLs) and static `public/robots.txt` (blocks /admin, /account, /login, /search).
+- Auth: `/login`, forgot/reset password, role middleware (`role:admin`, `role:groomer`; wrong role gets 404). Reset links valid 24h (config/auth.php).
+- Admin (`/admin`): overview, claims (approve/reject; unlinked claims need a listing picked), enquiries with status. Approving creates a groomer user, links the listing (status claimed, phone/email set) and emails a set-password link.
+- Owner (`/account`): edit own listing (description, services from `config/mdg.php`, service area, radius, phone, website, enquiry email), see/mark own enquiries, change password. Owners can only open their own listing (404 otherwise).
+- Email alerts: new claim, new enquiry (to admin; also to the groomer ONLY if the listing is claimed and has an email), approved/rejected claims, contact form. All wrapped in try/catch so a mail failure never loses a submission. Default `MAIL_MAILER=log` until SMTP is configured.
+- Maps: Leaflet 1.9.4 bundled with Vite as a lazy chunk (loads only when a map scrolls into view); pins are CSS divIcons (no marker images); popups built with DOM nodes. On groomer, county, town and search pages. OSM tiles are mentioned in the privacy/cookie text.
+
+**Decisions / things to know**
+- Contact address is `contact@mobiledoggroomer.co.uk` (two g's) via `CONTACT_EMAIL` in `.env`. The user typed `mobiledoggrommer.co.uk`, which does not resolve as a domain. Change the one env var if that was intentional. The mailbox must exist in hPanel Emails, and DNS must point at Hostinger before it can receive mail.
+- Enquiry success message is now honest for unclaimed listings (no promise of a reply).
+- HomeController no longer crashes when there are zero counties.
+- Not built: new self-registered listings (claims with no matching Google listing must be handled by email), photos, price guide editing, opening-hours editing, payments / Featured tiers.
+- Seeded admin user is still `admin@mobiledoggroomer.co.uk`; the user says the password was changed on the server.

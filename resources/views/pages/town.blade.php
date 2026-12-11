@@ -10,6 +10,7 @@
     </div>
 </section>
 <section class="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
+    <div class="mb-6"><x-map :groomers="$groomers->getCollection()" label="Map of the groomers listed on this page"/></div>
     <div class="grid gap-4">@foreach($groomers as $g)<x-groomer-card :g="$g"/>@endforeach</div>
     <div class="mt-8">{{ $groomers->links() }}</div>
 </section>

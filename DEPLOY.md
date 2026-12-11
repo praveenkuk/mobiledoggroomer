@@ -41,3 +41,11 @@ Push to `main`. When the Action finishes, Hostinger redeploys `production`. If a
 - `.env` is never committed. Do not copy the local `.env` (sqlite) to production.
 - Postcode search uses real distance only on MySQL; test it after the first deploy.
 - Shared hosting has no always-on workers: keep `QUEUE_CONNECTION=sync` and use a cron job (`php artisan schedule:run` every minute) if scheduling is added later.
+
+## Email, admin and owner accounts (added 11 Dec 2026)
+1. In hPanel go to Emails and create the mailbox for the contact address (`contact@mobiledoggroomer.co.uk`). Until the domain's DNS points at Hostinger, the mailbox cannot receive mail.
+2. In the server `.env`, uncomment and fill the `MAIL_*` lines from `.env.example` (host `smtp.hostinger.com`, port 465, `MAIL_SCHEME=smtps`). While `MAIL_MAILER=log` nothing is sent and emails are written to `storage/logs/laravel.log`.
+3. Run `php artisan migrate --force` after deploying (no new tables this release, but run it anyway), then `php artisan view:cache`.
+4. Admin login is at `/login` (the seeded admin user). Approving a claim creates the owner's account and emails a set-password link valid for 24 hours. If email is not configured, the admin screen says so; use "Forgot password" on the login page.
+5. New: `/sitemap.xml` (cached 12 hours) and `public/robots.txt`. Submit the sitemap in Google Search Console once the site is on its final domain.
+6. If a claim is approved while email is failing, the owner can still use "Forgot password" once mail works.
