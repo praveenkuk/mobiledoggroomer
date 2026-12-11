@@ -48,3 +48,36 @@ Append-only log. See SKILL.md "HANDOFF_NOTES.md protocol" and "Wave plan & file 
 - No component inventory/spacing scale yet — see `design-system.md` "Open items for Wave 1."
 
 **Files owned:** `resources/css/app.css`, `design-system.md`, future Tailwind config additions.
+
+---
+
+## [Wave 1] Frontend port of the ChatGPT mockup (v6) — 2026-12-11
+
+**Completed:**
+- Ported the ChatGPT-designed site (Next.js source in `Downloads/Mobile-Dog-Groomer-Mockup-Source-v6`) to Laravel Blade + Tailwind v4. The visual identity (deep teal `#073b3a`, coral `#ff6b5b`, cream base, system serif headings, real logo/favicon/hero) is the user's chosen design and **supersedes "Golden Hour"** (see note at top of `design-system.md`). The earlier Claude canvas mockups are discarded.
+- Pages: `/` home, `/search?location=`, `/{county}`, `/{county}/{town}`, `/{county}/{town}/{groomer}` (PRD §7.1 URL hierarchy; wrong town segment 301s to the canonical URL), `/claim` (GET/POST), plus `POST .../enquire` which writes a `Lead`.
+- Layout `resources/views/layouts/app.blade.php`; components `x-icon`, `x-groomer-card`; tokens + component classes in `resources/css/app.css`. No web fonts (system stack) and no JS framework; `app.js` is ~20 lines (today's opening hours + mobile menu).
+- Images optimised: hero 2.3 MB PNG -> 85 KB / 40 KB WebP (srcset), logo, favicon.ico/png, apple-touch icon, OG icon in `public/images/`.
+- New `claim_requests` table + `ClaimRequest` model (migration `2026_12_11_130000`). Run `php artisan migrate`.
+- Added JSON-LD `LocalBusiness` + `AggregateRating` on profiles and per-page title/description/canonical/OG tags (SEO agent can extend).
+- Verified in a cloud sandbox on sqlite with all 1,195 seeded rows: every page returns 200 at 1440px and 390px, no console errors, no horizontal scroll, claim + enquiry forms save, validation errors show, 404s/301s behave.
+
+**Decisions made:**
+- The mockup's data model (specialities, "from £" prices, accepting-new-clients, radius, verification levels, private-address claims) does NOT exist in our Google-seeded data, so those blocks are replaced with honest equivalents: Google rating + review count, Claimed/Listed-via-Google labels, tier labels, owner-fill empty states for services/pricing/service area. Nothing is invented.
+- Dropped the mockup's fake "interactive map" (random pin positions) and "Save favourites" (no backend). Real map (Leaflet/OSM using `lat`/`lng`) is a good Wave 2 item.
+- Dropped "Open now" (Google's `openNow` is frozen at seed time). Opening-hours "today" highlight is done client-side so full-page caching stays correct.
+- Modified Wave 0 file `app/Models/Groomer.php` (Infra agent's): `scopeOrderedByTier` now uses a portable `CASE` instead of MySQL-only `FIELD()`; added `initials()`, `ratingValue()`, `hoursRows()`, `url()` helpers.
+- Home county list is cached 1 hour as plain arrays (Laravel 13 refuses to unserialize Eloquent objects from cache by default).
+- Mockup's admin dashboard + CSV import + ChatGPT sign-in were NOT ported (ChatGPT-hosting specific). Admin review of `claim_requests`/`leads` still needs building.
+- Did not install Laravel Boost (unchanged decision above).
+
+**Open items:**
+- `resources/views/welcome.blade.php` is now unused and can be deleted.
+- Postcode search: full postcodes use postcodes.io + `Groomer::nearest()` **only on MySQL** (15-mile radius); on sqlite/failed lookup it falls back to matching the outward code in `formatted_address`. The MySQL path is untested — test on Hostinger early.
+- Run `npm install && npm run build` (the `bunny` font plugin was removed from `vite.config.js`).
+- Footer has no Privacy/Terms/Contact pages yet (links omitted rather than dead).
+- Sitemaps, robots, canonical tuning, town/county intro copy: SEO agent.
+- Email notification for new enquiries/claims not wired (transactional provider still an open PRD item).
+- Remember to delete/rotate the Google API key and change the seeded admin password.
+
+**Files owned by this note:** `resources/views/**`, `resources/css/app.css`, `resources/js/app.js`, `app/Http/Controllers/*`, `app/Services/PostcodeLocator.php`, `app/Models/ClaimRequest.php`, `routes/web.php`, `public/images/*`.

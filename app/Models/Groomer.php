@@ -120,7 +120,8 @@ class Groomer extends Model
      */
     public function scopeOrderedByTier(Builder $query): Builder
     {
-        return $query->orderByRaw("FIELD(tier, 'video_premium', 'featured', 'free')");
+        // CASE (not MySQL's FIELD()) so the same query runs on sqlite for local dev and tests.
+        return $query->orderByRaw("CASE tier WHEN 'video_premium' THEN 0 WHEN 'featured' THEN 1 ELSE 2 END");
     }
 
     /**
@@ -137,6 +138,36 @@ class Groomer extends Model
             ->whereNotNull('lat')
             ->whereNotNull('lng')
             ->orderBy('distance');
+    }
+
+    public function initials(): string
+    {
+        $words = preg_split('/[^A-Za-z0-9]+/', $this->name, -1, PREG_SPLIT_NO_EMPTY);
+
+        return strtoupper(mb_substr($words[0] ?? '?', 0, 1).mb_substr($words[1] ?? '', 0, 1));
+    }
+
+    public function ratingValue(): ?float
+    {
+        return is_numeric($this->google_rating) ? (float) $this->google_rating : null;
+    }
+
+    /** @return array<int, array{day:int,label:string,time:string}> Monday-first rows from Google's weekdayDescriptions. */
+    public function hoursRows(): array
+    {
+        $rows = [];
+        foreach (($this->opening_hours['weekdayDescriptions'] ?? []) as $i => $line) {
+            $line = str_replace(["\u{202F}", "\u{2009}", "\u{2013}"], [' ', ' ', '–'], $line);
+            [$label, $time] = array_pad(explode(': ', $line, 2), 2, '');
+            $rows[] = ['day' => $i, 'label' => trim($label), 'time' => trim(preg_replace('/\s+/u', ' ', $time))];
+        }
+
+        return $rows;
+    }
+
+    public function url(): string
+    {
+        return route('groomers.show', [$this->county->slug, $this->town?->slug ?? 'area', $this->slug]);
     }
 
     public function getRouteKeyName(): string
