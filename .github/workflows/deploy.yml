@@ -1,0 +1,67 @@
+# Builds a ready-to-run copy of the site (vendor/ + compiled CSS/JS) and force-pushes it to
+# the `production` branch. Hostinger's hPanel Git integration deploys that branch, because
+# Hostinger only copies the files in the repo: it does not run composer or npm for you.
+name: Build production branch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-production
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, curl, zip, pdo_mysql, bcmath, intl, fileinfo
+          tools: composer:v2
+
+      - name: Install PHP dependencies (no dev tools)
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build CSS and JS
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble the production tree
+        run: |
+          mkdir ../dist
+          rsync -a \
+            --exclude '.git' --exclude '.github' --exclude 'node_modules' --exclude 'tests' \
+            --exclude '.env' --exclude '.env.*' --exclude 'database/*.sqlite' \
+            --exclude 'storage/logs/*' --exclude 'storage/framework/sessions/*' \
+            --exclude 'storage/framework/views/*' --exclude 'storage/framework/cache/data/*' \
+            ./ ../dist/
+          cp .env.example ../dist/.env.example
+          # The root .gitignore hides vendor/ and public/build/, which this branch must contain.
+          rm -f ../dist/.gitignore
+          mkdir -p ../dist/storage/logs ../dist/storage/framework/{sessions,views,cache/data} ../dist/bootstrap/cache
+          touch ../dist/storage/logs/.gitkeep ../dist/storage/framework/sessions/.gitkeep \
+                ../dist/storage/framework/views/.gitkeep ../dist/storage/framework/cache/data/.gitkeep
+
+      - name: Publish to the production branch
+        working-directory: ../dist
+        run: |
+          git init -q -b production
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git commit -q -m "Production build of ${GITHUB_SHA::7}"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" production
