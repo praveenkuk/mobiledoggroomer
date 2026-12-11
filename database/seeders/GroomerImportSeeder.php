@@ -137,6 +137,9 @@ class GroomerImportSeeder extends Seeder
             $town->update(['listing_count' => $town->groomers()->published()->count()]);
         });
 
+        // The home page caches county counts for an hour; drop it so fresh counts show at once.
+        \Illuminate\Support\Facades\Cache::forget('home:data');
+
         $this->command?->info("Groomer import done: {$imported} imported, {$skipped} skipped.");
     }
 
