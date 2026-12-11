@@ -1,0 +1,1 @@
+document.querySelectorAll(`[data-hours] [data-day]`).forEach(e=>{let t=(new Date().getDay()+6)%7;Number(e.dataset.day)===t&&(e.classList.add(`is-today`),e.insertAdjacentHTML(`beforeend`,`<span class="sr-only"> (today)</span>`))}),document.querySelectorAll(`[data-mobile-menu] a`).forEach(e=>{e.addEventListener(`click`,()=>e.closest(`details`)?.removeAttribute(`open`))});
