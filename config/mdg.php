@@ -7,6 +7,9 @@ return [
     // Where new claims, enquiries and contact-form messages are emailed.
     'notify_email' => env('NOTIFY_EMAIL', env('CONTACT_EMAIL', 'contact@mobiledoggroomer.co.uk')),
 
+    // Google Search Console HTML-tag verification token (the content value only). Set GOOGLE_SITE_VERIFICATION in .env.
+    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+
     'site_name' => 'Mobile Dog Groomer UK',
 
     // Services an owner can tick on their listing.

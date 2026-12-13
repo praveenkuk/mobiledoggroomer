@@ -14,6 +14,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    @if(config('mdg.google_site_verification'))<meta name="google-site-verification" content="{{ config('mdg.google_site_verification') }}">@endif
     @yield('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

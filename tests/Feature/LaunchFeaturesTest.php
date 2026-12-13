@@ -231,6 +231,14 @@ class LaunchFeaturesTest extends TestCase
         $this->actingAs($groomerUser)->get('/admin/listings')->assertNotFound();
     }
 
+    public function test_google_site_verification_tag_renders_only_when_configured(): void
+    {
+        $this->get('/privacy')->assertOk()->assertDontSee('google-site-verification', false);
+
+        config(['mdg.google_site_verification' => 'abc123XYZ']);
+        $this->get('/privacy')->assertOk()->assertSee('<meta name="google-site-verification" content="abc123XYZ">', false);
+    }
+
     public function test_password_change_requires_current_password(): void
     {
         $owner = User::factory()->create(['role' => 'groomer', 'password' => 'old-password-123']);
