@@ -34,6 +34,14 @@ Hostinger's Git deploy only copies files; it does not run `composer` or `npm`, w
 8. hPanel -> **SSL**: enable the free certificate, force HTTPS.
 
 ## Every release
+After Hostinger redeploys, ALWAYS run this over SSH (stale cached routes/config/views caused a site-wide "Route [login] not defined" error on 12 Dec 2026):
+```
+cd ~/domains/mobiledoggroomer.co.uk/public_html
+php artisan optimize:clear
+php artisan migrate --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+Original notes:
 Push to `main`. When the Action finishes, Hostinger redeploys `production`. If a release adds migrations, run `php artisan migrate --force` and the three `cache` commands over SSH.
 
 ## Notes
