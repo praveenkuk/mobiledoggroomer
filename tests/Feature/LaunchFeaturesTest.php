@@ -201,6 +201,36 @@ class LaunchFeaturesTest extends TestCase
         Mail::assertSent(\App\Mail\ContactMessage::class, 1);
     }
 
+    public function test_admin_can_rename_a_listing_and_find_odd_names(): void
+    {
+        $g = $this->groomer(['name' => '11场Poochies Dog Groomers', 'slug' => '11poochies-dog-groomers']);
+        $this->groomer(['name' => 'Normal Name', 'slug' => 'normal-name', 'google_place_id' => 'x2']);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get('/admin/listings?filter=odd')->assertOk()->assertSee('Poochies')->assertDontSee('Normal Name');
+
+        $this->actingAs($admin)->put('/admin/listings/11poochies-dog-groomers', [
+            'name' => 'Poochies Dog Groomers', 'slug' => 'poochies-dog-groomers', 'is_published' => '1',
+        ])->assertRedirect('/admin/listings/poochies-dog-groomers');
+
+        $g->refresh();
+        $this->assertSame('Poochies Dog Groomers', $g->name);
+        $this->get('/kent/medway/poochies-dog-groomers')->assertOk()->assertSee('Poochies Dog Groomers');
+    }
+
+    public function test_admin_rename_rejects_duplicate_or_invalid_slug_and_non_admins(): void
+    {
+        $a = $this->groomer();
+        $this->groomer(['name' => 'Other', 'slug' => 'other', 'google_place_id' => 'x3']);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->put("/admin/listings/{$a->slug}", ['name' => 'X', 'slug' => 'other'])->assertSessionHasErrors('slug');
+        $this->actingAs($admin)->put("/admin/listings/{$a->slug}", ['name' => 'X', 'slug' => 'Bad Slug!'])->assertSessionHasErrors('slug');
+
+        $groomerUser = User::factory()->create(['role' => 'groomer']);
+        $this->actingAs($groomerUser)->get('/admin/listings')->assertNotFound();
+    }
+
     public function test_password_change_requires_current_password(): void
     {
         $owner = User::factory()->create(['role' => 'groomer', 'password' => 'old-password-123']);

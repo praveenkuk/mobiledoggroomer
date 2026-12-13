@@ -4,6 +4,7 @@ use App\Http\Controllers\Account\ListingController as AccountListingController;
 use App\Http\Controllers\Admin\ClaimController as AdminClaimController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
+use App\Http\Controllers\Admin\ListingController as AdminListingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\DirectoryController;
@@ -45,6 +46,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/claims/{claim}/reject', [AdminClaimController::class, 'reject'])->name('claims.reject');
     Route::get('/leads', [AdminLeadController::class, 'index'])->name('leads');
     Route::patch('/leads/{lead}', [AdminLeadController::class, 'update'])->name('leads.update');
+    Route::get('/listings', [AdminListingController::class, 'index'])->name('listings');
+    Route::get('/listings/{groomer}', [AdminListingController::class, 'edit'])->name('listings.edit');
+    Route::put('/listings/{groomer}', [AdminListingController::class, 'update'])->name('listings.update');
 });
 
 // Groomer account: edit own listing, see own enquiries
