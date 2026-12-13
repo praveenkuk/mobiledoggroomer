@@ -50,6 +50,7 @@ class ListingController extends Controller
             'service_area_notes' => $data['service_area_notes'] ?? null,
             'service_radius_miles' => $data['service_radius_miles'] ?? null,
             'services_offered' => array_values($data['services'] ?? []),
+            'owner_updated_at' => now(),
         ]);
 
         Cache::forget('sitemap:xml');

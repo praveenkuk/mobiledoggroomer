@@ -51,7 +51,7 @@ class SearchController extends Controller
         if (! $byDistance) {
             $sort === 'reviews'
                 ? $query->orderByDesc('google_review_count')->orderByDesc('google_rating')
-                : $query->orderByDesc('google_rating')->orderByDesc('google_review_count');
+                : $query->orderedByQuality();
         }
         $query->orderBy('name');
 

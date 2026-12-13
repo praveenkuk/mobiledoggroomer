@@ -1,6 +1,5 @@
 @props(['g'])
 @php
-    $rating = $g->ratingValue();
     $claimed = $g->status === 'claimed';
 @endphp
 <article class="card-surface groomer-card p-5 sm:p-6">
@@ -19,13 +18,9 @@
                 <x-icon name="pin" class="size-4 text-leaf"/>{{ $g->town?->name ?? $g->county->name }}<span aria-hidden="true">·</span>{{ $g->county->name }}
             </p>
             <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                @if($rating)
-                    <span class="flex items-center gap-1.5 font-bold"><x-icon name="star" class="size-4 fill-[#f3b542] text-[#f3b542]"/>{{ number_format($rating, 1) }}<span class="font-normal text-muted">({{ number_format($g->google_review_count ?? 0) }} Google reviews)</span></span>
-                @else
-                    <span class="text-muted">No Google rating yet</span>
-                @endif
+                <x-rating :g="$g"/>
                 @if($claimed)
-                    <span class="flex items-center gap-1.5 font-bold text-leaf-dark"><x-icon name="badge" class="size-4"/>Claimed by owner</span>
+                    <span class="flex items-center gap-1.5 font-bold text-leaf-dark"><x-icon name="badge" class="size-4"/>Claimed by owner{{ $g->owner_updated_at ? ', updated '.$g->owner_updated_at->format('M Y') : '' }}</span>
                 @else
                     <span class="text-muted">Listed via Google</span>
                 @endif

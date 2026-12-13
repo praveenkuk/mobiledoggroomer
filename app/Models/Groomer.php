@@ -39,6 +39,8 @@ class Groomer extends Model
         'status',
         'source',
         'seeded_at',
+        'google_synced_at',
+        'owner_updated_at',
         'claimed_at',
         'is_published',
         'tier',
@@ -58,6 +60,8 @@ class Groomer extends Model
             'price_guide' => 'array',
             'is_published' => 'boolean',
             'seeded_at' => 'datetime',
+            'google_synced_at' => 'datetime',
+            'owner_updated_at' => 'datetime',
             'claimed_at' => 'datetime',
             'tier_expires_at' => 'datetime',
         ];
@@ -150,6 +154,48 @@ class Groomer extends Model
     public function ratingValue(): ?float
     {
         return is_numeric($this->google_rating) ? (float) $this->google_rating : null;
+    }
+
+    /** Below this many Google reviews we do not show the star score: 4.9 from two reviews says very little. */
+    public const MIN_REVIEWS_FOR_RATING = 5;
+
+    public function reviewCount(): int
+    {
+        return (int) ($this->google_review_count ?? 0);
+    }
+
+    /** True when there is a Google rating backed by enough reviews to be worth showing as a score. */
+    public function hasReliableRating(): bool
+    {
+        return $this->ratingValue() !== null && $this->reviewCount() >= self::MIN_REVIEWS_FOR_RATING;
+    }
+
+    /** When the Google rating/count were last fetched (refresh date, else the original seed date). */
+    public function ratingAsOf(): ?\Illuminate\Support\Carbon
+    {
+        return $this->google_synced_at ?? $this->seeded_at;
+    }
+
+    /** Official Google Maps URL for this place: opens the live listing, including its newest reviews. */
+    public function googleReviewsUrl(): ?string
+    {
+        return $this->google_place_id
+            ? 'https://www.google.com/maps/search/?api=1&query=Google&query_place_id='.rawurlencode($this->google_place_id)
+            : null;
+    }
+
+    /**
+     * Order by a review-count-weighted score so a 4.8 from 80 reviews beats a 5.0 from 2.
+     * score = (rating * n + prior * weight) / (n + weight); unrated listings go last.
+     */
+    public function scopeOrderedByQuality(Builder $query): Builder
+    {
+        $prior = 4.6;
+        $weight = 10;
+
+        return $query->orderByRaw(
+            "CASE WHEN google_rating IS NULL THEN 0 ELSE ((CAST(google_rating AS DECIMAL(4,2)) * COALESCE(google_review_count, 0)) + ({$prior} * {$weight})) / (COALESCE(google_review_count, 0) + {$weight}) END DESC"
+        )->orderByDesc('google_review_count');
     }
 
     /** @return array<int, array{day:int,label:string,time:string}> Monday-first rows from Google's weekdayDescriptions. */

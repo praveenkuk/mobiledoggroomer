@@ -4,7 +4,7 @@
         'lat' => (float) $g->lat,
         'lng' => (float) $g->lng,
         'name' => $g->name,
-        'rating' => $g->google_rating ? number_format((float) $g->google_rating, 1) : null,
+        'rating' => $g->hasReliableRating() ? number_format($g->ratingValue(), 1) : null,
         'url' => $g->url(),
     ])->values();
 @endphp

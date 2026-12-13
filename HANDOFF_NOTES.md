@@ -49,54 +49,11 @@ Append-only log. See SKILL.md "HANDOFF_NOTES.md protocol" and "Wave plan & file 
 
 **Files owned:** `resources/css/app.css`, `design-system.md`, future Tailwind config additions.
 
----
-
-## [Wave 1] Frontend port of the ChatGPT mockup (v6) — 2026-12-11
-
-**Completed:**
-- Ported the ChatGPT-designed site (Next.js source in `Downloads/Mobile-Dog-Groomer-Mockup-Source-v6`) to Laravel Blade + Tailwind v4. The visual identity (deep teal `#073b3a`, coral `#ff6b5b`, cream base, system serif headings, real logo/favicon/hero) is the user's chosen design and **supersedes "Golden Hour"** (see note at top of `design-system.md`). The earlier Claude canvas mockups are discarded.
-- Pages: `/` home, `/search?location=`, `/{county}`, `/{county}/{town}`, `/{county}/{town}/{groomer}` (PRD §7.1 URL hierarchy; wrong town segment 301s to the canonical URL), `/claim` (GET/POST), plus `POST .../enquire` which writes a `Lead`.
-- Layout `resources/views/layouts/app.blade.php`; components `x-icon`, `x-groomer-card`; tokens + component classes in `resources/css/app.css`. No web fonts (system stack) and no JS framework; `app.js` is ~20 lines (today's opening hours + mobile menu).
-- Images optimised: hero 2.3 MB PNG -> 85 KB / 40 KB WebP (srcset), logo, favicon.ico/png, apple-touch icon, OG icon in `public/images/`.
-- New `claim_requests` table + `ClaimRequest` model (migration `2026_12_11_130000`). Run `php artisan migrate`.
-- Added JSON-LD `LocalBusiness` + `AggregateRating` on profiles and per-page title/description/canonical/OG tags (SEO agent can extend).
-- Verified in a cloud sandbox on sqlite with all 1,195 seeded rows: every page returns 200 at 1440px and 390px, no console errors, no horizontal scroll, claim + enquiry forms save, validation errors show, 404s/301s behave.
-
-**Decisions made:**
-- The mockup's data model (specialities, "from £" prices, accepting-new-clients, radius, verification levels, private-address claims) does NOT exist in our Google-seeded data, so those blocks are replaced with honest equivalents: Google rating + review count, Claimed/Listed-via-Google labels, tier labels, owner-fill empty states for services/pricing/service area. Nothing is invented.
-- Dropped the mockup's fake "interactive map" (random pin positions) and "Save favourites" (no backend). Real map (Leaflet/OSM using `lat`/`lng`) is a good Wave 2 item.
-- Dropped "Open now" (Google's `openNow` is frozen at seed time). Opening-hours "today" highlight is done client-side so full-page caching stays correct.
-- Modified Wave 0 file `app/Models/Groomer.php` (Infra agent's): `scopeOrderedByTier` now uses a portable `CASE` instead of MySQL-only `FIELD()`; added `initials()`, `ratingValue()`, `hoursRows()`, `url()` helpers.
-- Home county list is cached 1 hour as plain arrays (Laravel 13 refuses to unserialize Eloquent objects from cache by default).
-- Mockup's admin dashboard + CSV import + ChatGPT sign-in were NOT ported (ChatGPT-hosting specific). Admin review of `claim_requests`/`leads` still needs building.
-- Did not install Laravel Boost (unchanged decision above).
-
-**Open items:**
-- `resources/views/welcome.blade.php` is now unused and can be deleted.
-- Postcode search: full postcodes use postcodes.io + `Groomer::nearest()` **only on MySQL** (15-mile radius); on sqlite/failed lookup it falls back to matching the outward code in `formatted_address`. The MySQL path is untested — test on Hostinger early.
-- Run `npm install && npm run build` (the `bunny` font plugin was removed from `vite.config.js`).
-- Footer has no Privacy/Terms/Contact pages yet (links omitted rather than dead).
-- Sitemaps, robots, canonical tuning, town/county intro copy: SEO agent.
-- Email notification for new enquiries/claims not wired (transactional provider still an open PRD item).
-- Remember to delete/rotate the Google API key and change the seeded admin password.
-
-**Files owned by this note:** `resources/views/**`, `resources/css/app.css`, `resources/js/app.js`, `app/Http/Controllers/*`, `app/Services/PostcodeLocator.php`, `app/Models/ClaimRequest.php`, `routes/web.php`, `public/images/*`.
-
-## [Launch features] Legal pages, admin inbox, owner accounts, maps — 2026-12-11
-Built overnight while the user slept; tested locally on sqlite (15 automated tests + a browser run of the full claim -> approve -> owner login -> edit flow). Not yet verified on Hostinger.
-
-**Added**
-- Legal/contact: `/privacy`, `/terms`, `/cookies`, `/contact` (form emails the admin, honeypot + throttle), footer links. Text is plain-English UK GDPR style written by Claude: it is NOT legal advice, get it reviewed, and add a postal address / ICO registration details if the operator needs them.
-- SEO: `/sitemap.xml` (dynamic, cached 12h, ~1,400 URLs) and static `public/robots.txt` (blocks /admin, /account, /login, /search).
-- Auth: `/login`, forgot/reset password, role middleware (`role:admin`, `role:groomer`; wrong role gets 404). Reset links valid 24h (config/auth.php).
-- Admin (`/admin`): overview, claims (approve/reject; unlinked claims need a listing picked), enquiries with status. Approving creates a groomer user, links the listing (status claimed, phone/email set) and emails a set-password link.
-- Owner (`/account`): edit own listing (description, services from `config/mdg.php`, service area, radius, phone, website, enquiry email), see/mark own enquiries, change password. Owners can only open their own listing (404 otherwise).
-- Email alerts: new claim, new enquiry (to admin; also to the groomer ONLY if the listing is claimed and has an email), approved/rejected claims, contact form. All wrapped in try/catch so a mail failure never loses a submission. Default `MAIL_MAILER=log` until SMTP is configured.
-- Maps: Leaflet 1.9.4 bundled with Vite as a lazy chunk (loads only when a map scrolls into view); pins are CSS divIcons (no marker images); popups built with DOM nodes. On groomer, county, town and search pages. OSM tiles are mentioned in the privacy/cookie text.
-
-**Decisions / things to know**
-- Contact address is `contact@mobiledoggroomer.co.uk` (two g's) via `CONTACT_EMAIL` in `.env`. The user typed `mobiledoggrommer.co.uk`, which does not resolve as a domain. Change the one env var if that was intentional. The mailbox must exist in hPanel Emails, and DNS must point at Hostinger before it can receive mail.
-- Enquiry success message is now honest for unclaimed listings (no promise of a reply).
-- HomeController no longer crashes when there are zero counties.
-- Not built: new self-registered listings (claims with no matching Google listing must be handled by email), photos, price guide editing, opening-hours editing, payments / Featured tiers.
-- Seeded admin user is still `admin@mobiledoggroomer.co.uk`; the user says the password was changed on the server.
+## [Rating honesty and freshness] 2026-12-14
+- Ratings: `Groomer::hasReliableRating()` (5+ Google reviews) gates the star score. Fewer reviews shows "N Google reviews so far". `<x-rating>` renders cards and the profile panel, with an "as of Mon YYYY" date (`google_synced_at`, else `seeded_at`).
+- Ranking: `scopeOrderedByQuality()` weights rating by review count (prior 4.6, weight 10), unrated last. Used on county, town, search (default sort) and nearby.
+- Profile has "Read recent reviews on Google" (official Maps URL from the place ID). Claimed profiles show "Updated by owner <date>" (`owner_updated_at`, set when the owner saves).
+- Removed `aggregateRating` from the JSON-LD (third-party ratings are not eligible) and fixed a real bug: a literal `@context` inside a Blade echo was compiled as the `@context` directive and corrupted the JSON-LD. It is now built in an `@php` block. Do not put `@context` directly in Blade echoes.
+- `php artisan mdg:refresh-google [--dry-run] [--county=slug] [--limit=N]` refreshes rating, count and business status only (needs GOOGLE_PLACES_API_KEY in .env, remove it afterwards). Hides permanently closed unclaimed listings, reports claimed or not-found ones. Not scheduled; run by hand.
+- Admin Listings has a "Claim prospects" filter (unclaimed, 10+ reviews, has a website).
+- Google Maps Platform terms limit how long Places content (beyond place IDs) may be stored. Review them before relying on stored ratings long term.

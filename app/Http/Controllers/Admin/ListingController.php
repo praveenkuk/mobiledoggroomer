@@ -14,9 +14,18 @@ class ListingController extends Controller
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $odd = $request->query('filter') === 'odd';
+        $filter = $request->query('filter');
+        $odd = $filter === 'odd';
+        $outreach = $filter === 'outreach';
 
-        $query = Groomer::with('county', 'town')->orderBy('name');
+        $query = Groomer::with('county', 'town');
+
+        if ($outreach) {
+            // Best claim prospects: unclaimed, busy on Google, with a website to contact them through.
+            $query->where('status', 'unclaimed')->whereNotNull('website')
+                ->where('google_review_count', '>=', 10)->orderByDesc('google_review_count');
+        }
+        $query->orderBy('name');
 
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
@@ -37,6 +46,7 @@ class ListingController extends Controller
             'groomers' => $query->paginate(25)->withQueryString(),
             'q' => $q,
             'odd' => $odd,
+            'outreach' => $outreach,
         ]);
     }
 

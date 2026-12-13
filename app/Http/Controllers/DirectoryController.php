@@ -19,7 +19,7 @@ class DirectoryController extends Controller
             ->filter(fn ($t) => $t->groomers_count > 0);
 
         $groomers = $county->groomers()->published()->with(['county:id,name,slug', 'town:id,name,slug'])
-            ->orderedByTier()->orderByDesc('google_rating')->orderByDesc('google_review_count')->orderBy('name')
+            ->orderedByTier()->orderedByQuality()->orderBy('name')
             ->paginate(12);
 
         return view('pages.county', compact('county', 'towns', 'groomers'));
@@ -30,7 +30,7 @@ class DirectoryController extends Controller
         $town = Town::where('county_id', $county->id)->where('slug', $town)->firstOrFail();
 
         $groomers = $town->groomers()->published()->with(['county:id,name,slug', 'town:id,name,slug'])
-            ->orderedByTier()->orderByDesc('google_rating')->orderByDesc('google_review_count')->orderBy('name')
+            ->orderedByTier()->orderedByQuality()->orderBy('name')
             ->paginate(12);
 
         return view('pages.town', compact('county', 'town', 'groomers'));
@@ -48,7 +48,7 @@ class DirectoryController extends Controller
 
         $nearby = Groomer::published()->with(['county:id,name,slug', 'town:id,name,slug'])
             ->where('town_id', $g->town_id)->whereKeyNot($g->id)
-            ->orderByDesc('google_rating')->orderByDesc('google_review_count')->limit(3)->get();
+            ->orderedByQuality()->limit(3)->get();
 
         return view('pages.groomer', ['g' => $g, 'nearby' => $nearby]);
     }

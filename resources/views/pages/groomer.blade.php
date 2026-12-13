@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @php
-    $rating = $g->ratingValue();
+    $rating = $g->hasReliableRating() ? $g->ratingValue() : null;
     $claimed = $g->status === 'claimed';
     $place = $g->town?->name ?? $g->county->name;
     $hours = $g->hoursRows();
@@ -8,20 +8,21 @@
     $tel = $g->phone ? preg_replace('/[^\d+]/', '', $g->phone) : null;
 @endphp
 @section('title', "{$g->name}, mobile dog groomer in {$place}")
-@section('description', $g->meta_description ?: "{$g->name} is a mobile dog groomer in {$place}, {$g->county->name}".($rating ? ", rated {$g->google_rating} from {$g->google_review_count} Google reviews." : '.'))
+@section('description', $g->meta_description ?: "{$g->name} is a mobile dog groomer in {$place}, {$g->county->name}".($rating ? ", rated {$g->google_rating} from {$g->google_review_count} Google reviews.".($g->ratingAsOf() ? ' Rating as of '.$g->ratingAsOf()->format('M Y').'.' : '') : '.'))
 @section('head')
-<script type="application/ld+json">
-{!! json_encode(array_filter([
-    '@context' => 'https://schema.org',
-    '@type' => 'LocalBusiness',
-    'name' => $g->name,
-    'url' => $g->url(),
-    'telephone' => $g->phone,
-    'address' => $g->formatted_address,
-    'geo' => $g->lat ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $g->lat, 'longitude' => (float) $g->lng] : null,
-    'aggregateRating' => ($rating && $g->google_review_count) ? ['@type' => 'AggregateRating', 'ratingValue' => $rating, 'reviewCount' => $g->google_review_count] : null,
-]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-</script>
+@php
+    // Built in a raw @php block: a literal @context inside a Blade echo is compiled as the @context directive and corrupts the JSON.
+    $schema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'LocalBusiness',
+        'name' => $g->name,
+        'url' => $g->url(),
+        'telephone' => $g->phone,
+        'address' => $g->formatted_address,
+        'geo' => $g->lat ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $g->lat, 'longitude' => (float) $g->lng] : null,
+    ]);
+@endphp
+<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endsection
 
 @section('content')
@@ -44,7 +45,8 @@
             <h1 class="mt-4 font-serif text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">{{ $g->name }}</h1>
             <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-lg text-muted">
                 <span class="flex items-center gap-2"><x-icon name="pin" class="text-leaf"/>{{ $place }}, {{ $g->county->name }}</span>
-                @if($rating)<span class="flex items-center gap-2 font-bold text-ink"><x-icon name="star" class="fill-[#f3b542] text-[#f3b542]"/>{{ number_format($rating, 1) }}<span class="font-normal text-muted">from {{ number_format($g->google_review_count) }} Google reviews</span></span>@endif
+                @if($rating)<span class="flex items-center gap-2 font-bold text-ink"><x-icon name="star" class="fill-[#f3b542] text-[#f3b542]"/>{{ number_format($rating, 1) }}<span class="font-normal text-muted">from {{ number_format($g->reviewCount()) }} Google reviews{{ $g->ratingAsOf() ? ', as of '.$g->ratingAsOf()->format('M Y') : '' }}</span></span>
+                @elseif($g->reviewCount() > 0)<span class="text-base text-muted">{{ $g->reviewCount() }} {{ \Illuminate\Support\Str::plural('Google review', $g->reviewCount()) }} so far</span>@endif
             </div>
         </div>
     </div>
@@ -61,8 +63,8 @@
             </div>
             <div class="rounded-[28px] bg-blush p-6">
                 <x-icon name="clock" class="size-7 text-coral-ink"/>
-                <strong class="mt-8 block font-serif text-2xl">Source dated</strong>
-                <p class="mt-2 text-sm leading-6 text-[#72504b]">Details from Google{{ $g->seeded_at ? ', as of '.$g->seeded_at->format('j M Y') : '' }}.</p>
+                <strong class="mt-8 block font-serif text-2xl">{{ $claimed && $g->owner_updated_at ? 'Updated by owner' : 'Source dated' }}</strong>
+                <p class="mt-2 text-sm leading-6 text-[#72504b]">@if($claimed && $g->owner_updated_at){{ $g->owner_updated_at->format('j M Y') }}. Rating and review count are from Google{{ $g->ratingAsOf() ? ', as of '.$g->ratingAsOf()->format('M Y') : '' }}.@else Details from Google{{ $g->ratingAsOf() ? ', as of '.$g->ratingAsOf()->format('j M Y') : '' }}.@endif</p>
             </div>
         </div>
 
@@ -123,11 +125,9 @@
 
     <aside class="h-fit lg:sticky lg:top-28">
         <div class="rounded-[34px] bg-ink p-7 text-white shadow-[0_25px_70px_rgba(7,59,58,.25)]">
-            @if($rating)
-                <span class="text-sm text-[#bcd8d3]">Google rating</span>
-                <p class="mt-1 flex items-baseline gap-2 font-serif text-5xl font-black">{{ number_format($rating, 1) }}<span class="text-base font-normal text-[#bcd8d3]">{{ number_format($g->google_review_count) }} reviews</span></p>
-            @else
-                <p class="font-serif text-3xl font-black">Ask for a quote</p>
+            <x-rating :g="$g" variant="panel"/>
+            @if($g->googleReviewsUrl())
+                <a href="{{ $g->googleReviewsUrl() }}" rel="nofollow noopener" target="_blank" class="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#72d5bd] underline"><x-icon name="star" class="size-4"/>Read recent reviews on Google</a>
             @endif
             <p class="mt-3 text-sm leading-6 text-[#bcd8d3]">Prices vary by breed, coat condition, size and service, so ask for a quote.</p>
 
