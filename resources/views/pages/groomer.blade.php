@@ -63,8 +63,8 @@
             </div>
             <div class="rounded-[28px] bg-blush p-6">
                 <x-icon name="clock" class="size-7 text-coral-ink"/>
-                <strong class="mt-8 block font-serif text-2xl">{{ $claimed && $g->owner_updated_at ? 'Updated by owner' : 'Source dated' }}</strong>
-                <p class="mt-2 text-sm leading-6 text-[#72504b]">@if($claimed && $g->owner_updated_at){{ $g->owner_updated_at->format('j M Y') }}. Rating and review count are from Google{{ $g->ratingAsOf() ? ', as of '.$g->ratingAsOf()->format('M Y') : '' }}.@else Details from Google{{ $g->ratingAsOf() ? ', as of '.$g->ratingAsOf()->format('j M Y') : '' }}.@endif</p>
+                <strong class="mt-8 block font-serif text-2xl">{{ $claimed && $g->owner_updated_at ? ($g->source === 'self_registered' ? 'Added by owner' : 'Updated by owner') : 'Source dated' }}</strong>
+                <p class="mt-2 text-sm leading-6 text-[#72504b]">@if($claimed && $g->source === 'self_registered'){{ $g->owner_updated_at?->format('j M Y') }}. Details provided by the owner.@elseif($claimed && $g->owner_updated_at){{ $g->owner_updated_at->format('j M Y') }}. Rating and review count are from Google{{ $g->ratingAsOf() ? ', as of '.$g->ratingAsOf()->format('M Y') : '' }}.@else Details from Google{{ $g->ratingAsOf() ? ', as of '.$g->ratingAsOf()->format('j M Y') : '' }}.@endif</p>
             </div>
         </div>
 
@@ -113,7 +113,7 @@
             </section>
         @endif
 
-        @if($g->lat && $g->lng)
+        @if($g->lat && $g->lng && $g->source !== 'self_registered')
             <div class="mt-6"><x-map :groomers="[$g]" :label="'Map showing '.$g->name"/></div>
         @endif
 

@@ -57,3 +57,10 @@ Append-only log. See SKILL.md "HANDOFF_NOTES.md protocol" and "Wave plan & file 
 - `php artisan mdg:refresh-google [--dry-run] [--county=slug] [--limit=N]` refreshes rating, count and business status only (needs GOOGLE_PLACES_API_KEY in .env, remove it afterwards). Hides permanently closed unclaimed listings, reports claimed or not-found ones. Not scheduled; run by hand.
 - Admin Listings has a "Claim prospects" filter (unclaimed, 10+ reviews, has a website).
 - Google Maps Platform terms limit how long Places content (beyond place IDs) may be stored. Review them before relying on stored ratings long term.
+
+## [Local content and add-your-business] 2026-12-14
+- County pages: hand-written intro and 2 county FAQs per county in `config/county_content.php` (25 counties, shared FAQs at the top). `App\Support\LocalContent` adds data-driven sentences (counts, top areas, claimed). Town pages get a data-driven intro, nearby areas and the shared FAQs. FAQPage JSON-LD is built in `components/faq.blade.php` inside an `@php` block (never put a literal `@context` in a Blade echo).
+- Add your business: `/add-business` (public form, honeypot, throttled) writes to `business_submissions` (pending). Admin > New businesses (`/admin/submissions`) shows possible duplicates (same phone or similar name), then Approve (choose county, optional area) creates a published, owner-claimed listing (`source=self_registered`, `status=claimed`), emails a set-password link; Reject emails the owner.
+- Self-registered listings: no formatted address, lat/lng rounded to 2 decimals (about 1 km, search only), no map pin, no Google link, profile tile says "Added by owner".
+- Counties we do not cover yet: the owner types it in "county_other"; admin can only approve under an existing county, otherwise reject.
+- Cached county/town data sentences (`local:county:{id}`, `local:town:{id}`, 1 hour) are cleared on approval.

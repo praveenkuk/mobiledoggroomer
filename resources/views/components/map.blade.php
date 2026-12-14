@@ -1,6 +1,6 @@
 @props(['groomers', 'label' => 'Map of groomers', 'tall' => false])
 @php
-    $points = collect($groomers)->filter(fn ($g) => $g->lat && $g->lng)->map(fn ($g) => [
+    $points = collect($groomers)->filter(fn ($g) => $g->lat && $g->lng && $g->source !== 'self_registered')->map(fn ($g) => [
         'lat' => (float) $g->lat,
         'lng' => (float) $g->lng,
         'name' => $g->name,

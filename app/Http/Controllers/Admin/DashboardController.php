@@ -13,6 +13,7 @@ class DashboardController extends Controller
     {
         return view('admin.dashboard', [
             'pendingClaims' => ClaimRequest::where('status', 'pending')->count(),
+            'pendingSubmissions' => \App\Models\BusinessSubmission::where('status', 'pending')->count(),
             'newLeads' => Lead::where('status', 'new')->count(),
             'totalGroomers' => Groomer::count(),
             'claimedGroomers' => Groomer::where('status', 'claimed')->count(),

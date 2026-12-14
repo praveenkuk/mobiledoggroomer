@@ -6,8 +6,9 @@
 <div class="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
     <h1 class="font-serif text-4xl font-black">Overview</h1>
     <x-flash/>
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <a href="{{ route('admin.claims') }}" class="card-surface rounded-[28px] p-6 {{ $pendingClaims ? 'bg-butter' : '' }}"><span class="text-sm text-muted">Claims to review</span><strong class="mt-2 block font-serif text-4xl">{{ $pendingClaims }}</strong></a>
+        <a href="{{ route('admin.submissions') }}" class="card-surface rounded-[28px] p-6 {{ $pendingSubmissions ? 'bg-butter' : '' }}"><span class="text-sm text-muted">New businesses to review</span><strong class="mt-2 block font-serif text-4xl">{{ $pendingSubmissions }}</strong></a>
         <a href="{{ route('admin.leads', ['status' => 'new']) }}" class="card-surface rounded-[28px] p-6 {{ $newLeads ? 'bg-butter' : '' }}"><span class="text-sm text-muted">New enquiries</span><strong class="mt-2 block font-serif text-4xl">{{ $newLeads }}</strong></a>
         <div class="card-surface rounded-[28px] p-6"><span class="text-sm text-muted">Listings</span><strong class="mt-2 block font-serif text-4xl">{{ number_format($totalGroomers) }}</strong></div>
         <div class="card-surface rounded-[28px] p-6"><span class="text-sm text-muted">Claimed by owners</span><strong class="mt-2 block font-serif text-4xl">{{ number_format($claimedGroomers) }}</strong></div>

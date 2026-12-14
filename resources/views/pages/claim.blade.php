@@ -7,6 +7,7 @@
         <p class="font-bold text-leaf-dark">Free owner submission</p>
         <h1 class="mt-2 font-serif text-4xl font-black sm:text-5xl">{{ $groomer ? 'Claim '.$groomer->name : 'Claim or add your mobile grooming business' }}</h1>
         <p class="mt-4 max-w-2xl text-lg leading-8 text-muted">Send accurate business details and we will review them by hand. Claiming is free. Paid promotion, if you choose it later, is always labelled and never changes a rating.</p>
+        <p class="mt-3 text-sm text-muted">Not on the site at all yet? <a class="font-bold text-leaf-dark underline" href="{{ route('business.create') }}">Add your business</a>.</p>
     </div>
 
     <div class="card-surface rounded-[2rem] p-6 sm:p-9">

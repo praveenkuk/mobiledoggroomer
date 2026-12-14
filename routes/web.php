@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\ClaimController as AdminClaimController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\Admin\ListingController as AdminListingController;
+use App\Http\Controllers\Admin\SubmissionController as AdminSubmissionController;
+use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\DirectoryController;
@@ -19,6 +21,8 @@ Route::get('/search', SearchController::class)->name('search');
 
 Route::get('/claim', [ClaimController::class, 'create'])->name('claim.create');
 Route::post('/claim', [ClaimController::class, 'store'])->middleware('throttle:6,1')->name('claim.store');
+Route::get('/add-business', [BusinessController::class, 'create'])->name('business.create');
+Route::post('/add-business', [BusinessController::class, 'store'])->middleware('throttle:6,1')->name('business.store');
 
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
@@ -44,6 +48,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/claims', [AdminClaimController::class, 'index'])->name('claims');
     Route::post('/claims/{claim}/approve', [AdminClaimController::class, 'approve'])->name('claims.approve');
     Route::post('/claims/{claim}/reject', [AdminClaimController::class, 'reject'])->name('claims.reject');
+    Route::get('/submissions', [AdminSubmissionController::class, 'index'])->name('submissions');
+    Route::post('/submissions/{submission}/approve', [AdminSubmissionController::class, 'approve'])->name('submissions.approve');
+    Route::post('/submissions/{submission}/reject', [AdminSubmissionController::class, 'reject'])->name('submissions.reject');
     Route::get('/leads', [AdminLeadController::class, 'index'])->name('leads');
     Route::patch('/leads/{lead}', [AdminLeadController::class, 'update'])->name('leads.update');
     Route::get('/listings', [AdminListingController::class, 'index'])->name('listings');

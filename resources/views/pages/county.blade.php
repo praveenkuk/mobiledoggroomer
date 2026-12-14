@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', "Mobile dog groomers in {$county->name}")
-@section('description', "{$county->listing_count} mobile dog groomers across {$county->name}, with real Google ratings and review counts. Browse by town.")
+@section('description', $county->listing_count.' mobile dog '.\Illuminate\Support\Str::plural('groomer', $county->listing_count)." across {$county->name}, with Google ratings and review counts shown as of the date listed. Browse by town.")
+@php $content = \App\Support\LocalContent::county($county); @endphp
 @section('content')
 <section class="bg-mist px-5 py-10 sm:px-8">
     <div class="mx-auto max-w-[1240px]">
@@ -31,5 +32,14 @@
         @foreach($groomers as $g)<x-groomer-card :g="$g"/>@endforeach
     </div>
     <div class="mt-8">{{ $groomers->links() }}</div>
+
+    @if($content['intro'])
+        <section class="mt-14 max-w-3xl" aria-labelledby="about-county">
+            <h2 id="about-county" class="font-serif text-2xl font-black">Mobile dog grooming in {{ $county->name }}</h2>
+            <p class="mt-4 leading-8 text-[#294e49]">{{ $content['intro'] }}</p>
+            <p class="mt-4 leading-8 text-[#294e49]">{{ \App\Support\LocalContent::countyDataSentence($county, $towns) }}</p>
+        </section>
+    @endif
+    <x-faq :items="$content['faqs']" :heading="'Mobile dog grooming in '.$county->name.': common questions'"/>
 </section>
 @endsection

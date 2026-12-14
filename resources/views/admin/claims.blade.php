@@ -53,7 +53,7 @@
                     </div>
                     @unless($claim->groomer_id)
                         @if(empty($suggestions[$claim->id]) || $suggestions[$claim->id]->isEmpty())
-                            <p class="mt-3 text-sm text-muted">No similar listing found. New listings for businesses not on Google cannot be added from here yet. Reply to the claimant by email.</p>
+                            <p class="mt-3 text-sm text-muted">No similar listing found. If the business is not on the site, ask them to use the Add your business form.</p>
                         @endif
                     @endunless
                 @elseif($claim->reviewed_at)

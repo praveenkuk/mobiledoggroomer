@@ -77,7 +77,7 @@
         <div>
             <h2 class="font-black text-white">For businesses</h2>
             <div class="mt-4 grid gap-3 text-sm">
-                <a class="w-fit hover:text-white" href="{{ route('claim.create') }}">Add your business</a>
+                <a class="w-fit hover:text-white" href="{{ route('business.create') }}">Add your business</a>
                 <a class="w-fit hover:text-white" href="{{ route('claim.create') }}">Claim a profile</a>
                 @auth
                     <a class="w-fit hover:text-white" href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}">{{ auth()->user()->isAdmin() ? 'Admin' : 'My account' }}</a>
