@@ -1,0 +1,17 @@
+# Hostinger deploys the repo into the site's web folder, but Laravel must only serve public/.
+# This sends every request into public/ and blocks the sensitive top-level folders.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never serve application internals or secrets
+    RewriteRule ^(\.env|\.git|artisan|composer\.(json|lock)|package(-lock)?\.json|vite\.config\.js|app|bootstrap|config|database|resources|routes|storage|vendor)(/|$) - [F,L]
+
+    # Everything else is served from public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Belt and braces: block dotfiles such as .env if the rewrite rules are ever bypassed
+<FilesMatch "^\.(?!well-known)">
+    Require all denied
+</FilesMatch>
